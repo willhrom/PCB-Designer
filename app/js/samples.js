@@ -1,0 +1,64 @@
+/* Viaduct – example projects, drawn in code. Used by templates.js. */
+(function (G) {
+'use strict';
+const P = G.PCB;
+const kind = n => /^(A|D|P)?GND/.test(n) ? 'gnd' : /^(\+|V(CC|DD|BUS|IN|BAT))/.test(n) ? 'pwr' : 'net';
+P.labelKind = kind;
+const kit = d => {
+  const W = (...p) => { for (let i = 2; i < p.length; i += 2) if (p[i] !== p[i - 2] || p[i + 1] !== p[i - 1]) d.sch.wires.push({ id: P.id(d, 'w'), x1: p[i - 2], y1: p[i - 1], x2: p[i], y2: p[i + 1] }); };
+  const N = (x, y, net, rot = 0) => d.sch.labels.push({ id: P.id(d, 'l'), x, y, net, kind: kind(net), rot });
+  const X = (p, ...n) => n.forEach(k => { const [x, y] = P.pinXY(d, p, k); d.sch.nc.push({ id: P.id(d, 'n'), x, y }); });
+  const S = (p, n, net, len = 1) => { const [x, y] = P.pinXY(d, p, n), q = P.getPart(d, p.k).sym.p.find(q => q.n === String(n)), o = P.symXY({ ...p, x: 0, y: 0 }, { R: -1, L: 1 }[q.d] || 0, { U: 1, D: -1 }[q.d] || 0), a = x + o[0] * len, b = y + o[1] * len; W(x, y, a, b); N(a, b, net, kind(net) === 'net' ? (o[0] > 0 ? 0 : o[0] < 0 ? 2 : o[1] < 0 ? 1 : 3) : 0); };
+  const A = (k, x, y, o) => P.addPart(d, k, x, y, o), T = (x, y, text, size = 1.4) => d.sch.texts.push({ id: P.id(d, 's'), x, y, text, size });
+  return { W, N, X, S, A, T };
+};
+P.sampleBlinker = function () {
+  const d = P.newDoc('USB-C blinker'), { W, N, X, A, T } = kit(d);
+  T(2, -5, 'USB-C power', 1.3); T(34, -5, '555 timer, about one flash a second', 1.3);
+  const j = A('USBC', 9, 8); X(j, 'A6', 'B6', 'A7', 'B7', 'A8', 'B8');
+  const [jx, jy] = P.pinXY(d, j, 'A4'), [lx, ly] = P.pinXY(d, j, 'S1');
+  W(jx, jy, jx + 3, jy, jx + 3, jy + 2, jx, jy + 2); W(jx + 3, jy, jx + 3, jy - 2); N(jx + 3, jy - 2, 'VBUS');
+  const r1 = A('R', jx + 9, jy + 3, { val: '5.1k' }), r2 = A('R', jx + 9, jy + 8, { val: '5.1k' });
+  W(jx, jy + 4, jx + 5, jy + 4, jx + 5, jy + 3, jx + 6, jy + 3); W(jx, jy + 6, jx + 5, jy + 6, jx + 5, jy + 8, jx + 6, jy + 8); W(jx + 12, jy + 3, jx + 13, jy + 3, jx + 13, jy + 10); W(jx + 12, jy + 8, jx + 13, jy + 8); N(jx + 13, jy + 10, 'GND'); void r1; void r2;
+  const by = P.pinXY(d, j, 'B1')[1], ay = P.pinXY(d, j, 'A1')[1]; W(lx, ly, lx - 1, ly, lx - 1, by + 2); W(lx, ay, lx - 1, ay); W(lx, by, lx - 1, by); N(lx - 1, by + 2, 'GND');
+  const u = A('NE555', 50, 8), at = n => P.pinXY(d, u, n), [ux, y8] = at(8), [vx, y4] = at(4), y7 = at(7)[1], y6 = at(6)[1], y2 = at(2)[1], y5 = at(5)[1], y3 = at(3)[1], y1 = at(1)[1];
+  const rx = vx - 8; A('R', rx, y7 - 3, { val: '10k', rot: 1 }); A('R', rx, y7 + 3, { val: '68k', rot: 1 });
+  A('C', rx, y7 + 9, { val: '10uF', rot: 1, fp: '0805' });
+  W(vx, y7, rx, y7); W(rx, y7 - 6, rx, y7 - 8); N(rx, y7 - 8, 'VBUS'); W(vx, y6, vx - 3, y6, vx - 3, y2, vx, y2); W(vx - 3, y2, vx - 3, y7 + 6, rx, y7 + 6); N(rx, y7 + 12, 'GND');
+  A('C', vx - 1, y5 + 4, { val: '10nF', rot: 1 }); W(vx, y5, vx - 1, y5, vx - 1, y5 + 1); N(vx - 1, y5 + 7, 'GND');
+  W(vx, y4, vx - 2, y4, vx - 2, y4 - 2); N(vx - 2, y4 - 2, 'VBUS');
+  W(ux, y8, ux + 2, y8, ux + 2, y8 - 2); N(ux + 2, y8 - 2, 'VBUS'); W(ux, y1, ux + 1, y1, ux + 1, y1 + 2); N(ux + 1, y1 + 2, 'GND');
+  A('R', ux + 7, y3, { val: '1k' }); W(ux, y3, ux + 4, y3); A('LED', ux + 13, y3, { val: 'Red', fp: 'LED-0805' }); W(ux + 16, y3, ux + 18, y3, ux + 18, y3 + 2); N(ux + 18, y3 + 2, 'GND');
+  const h = A('H1x3', ux + 11, y3 + 9, { mir: 1, val: 'OUT' }), hp = n => P.pinXY(d, h, n); W(ux + 3, y3, ux + 3, hp(2)[1], hp(2)[0], hp(2)[1]); W(...hp(1), hp(1)[0] - 1, hp(1)[1], hp(1)[0] - 1, hp(1)[1] - 1); N(hp(1)[0] - 1, hp(1)[1] - 1, 'VBUS'); W(...hp(3), hp(3)[0] - 1, hp(3)[1], hp(3)[0] - 1, hp(3)[1] + 1); N(hp(3)[0] - 1, hp(3)[1] + 1, 'GND');
+  [['10uF', '0805', 24], ['100nF', '0603', 31]].forEach(([val, fp, x]) => { A('C', x, 22, { val, fp, rot: 1 }); N(x, 19, 'VBUS'); N(x, 25, 'GND'); });
+  P.renumber(d);
+  const B = d.pcb; B.outline = { x: 0, y: 0, w: 42, h: 26, r: 2.5 }; P.syncBoard(d);
+  B.holes.push({ id: P.id(d, 'h'), x: 39, y: 3, d: 2.7 }, { id: P.id(d, 'h'), x: 39, y: 23, d: 2.7 });
+  Object.assign(B.fps[j.id], { x: 3.7, y: 13, rot: 270, lock: 1 }); Object.assign(B.fps[h.id], { x: 39.2, y: 13, rot: 0, lock: 1 });
+  d.rules.netW = { VBUS: .4, GND: .4 };
+  for (const l of ['F', 'B']) B.zones.push({ id: P.id(d, 'z'), layer: l, net: 'GND', pts: [[0, 0], [42, 0], [42, 26], [0, 26]] });
+  B.texts.push({ id: P.id(d, 's'), x: 21, y: 24.2, text: 'USB-C blinker', size: 1.2, rot: 0, layer: 'F' });
+  return d;
+};
+P.sampleMcu = function () {
+  const d = P.newDoc('ATmega328P board'), { W, N, X, S, A, T } = kit(d);
+  T(-6, -30, 'Microcontroller', 1.6); T(-60, -30, 'Power', 1.6); T(38, -30, 'Headers', 1.6);
+  const u = A('ATMEGA328', 0, 0);
+  S(u, 29, 'RESET', 2); S(u, 7, 'XTAL1', 2); S(u, 8, 'XTAL2', 2); for (const n of [4, 6, 18]) S(u, n, 'VCC', 2); S(u, 20, 'AREF', 2); for (const n of [3, 5, 21]) S(u, n, 'GND', 2);
+  const io = { 12: 'D8', 13: 'D9', 14: 'D10', 15: 'MOSI', 16: 'MISO', 17: 'SCK', 23: 'A0', 24: 'A1', 25: 'A2', 26: 'A3', 27: 'SDA', 28: 'SCL', 30: 'RXD', 31: 'TXD', 32: 'D2', 1: 'D3', 2: 'D4', 9: 'D5', 10: 'D6', 11: 'D7', 19: 'A6', 22: 'A7' }; for (const n in io) S(u, n, io[n], 2);
+  const y = A('XTAL4', -30, 14); S(y, 1, 'XTAL1'); S(y, 3, 'XTAL2'); S(y, 2, 'GND'); S(y, 4, 'GND');
+  const cap = (x, yy, val, net, fp = '0603') => { const c = A('C', x, yy, { val, fp, rot: 1 }); S(c, 1, 'GND'); S(c, 2, net); };
+  cap(-40, 14, '18pF', 'XTAL1'); cap(-20, 14, '18pF', 'XTAL2'); [-44, -39, -34].forEach(x => cap(x, 0, '100nF', 'VCC')); cap(-29, 0, '100nF', 'AREF');
+  const r = A('R', -30, -14, { rot: 1 }); S(r, 1, 'RESET'); S(r, 2, 'VCC'); const sw = A('SW', -22, -14, { rot: 1 }); S(sw, 1, 'GND'); S(sw, 2, 'RESET');
+  const reg = A('AMS1117', -48, -20); S(reg, 3, 'VIN'); S(reg, 1, 'GND'); S(reg, 2, 'VCC'); cap(-60, -14, '10uF', 'VIN', '0805'); cap(-37, -14, '10uF', 'VCC', '0805');
+  const j = A('H1x2', -64, -20, { val: 'PWR', fp: 'TERM-2' }); S(j, 1, 'VIN'); S(j, 2, 'GND');
+  const h = (k, x, yy, val, nets) => { const p = A(k, x, yy, { val }); nets.forEach((n, i) => S(p, i + 1, n)); return p; };
+  h('H1x10', 40, -14, 'Digital', ['RXD', 'TXD', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'GND', 'VCC']); h('H1x10', 56, -14, 'Analog', ['A0', 'A1', 'A2', 'A3', 'SDA', 'SCL', 'A6', 'A7', 'GND', 'VCC']);
+  h('H2x3', 46, 8, 'ICSP', ['MISO', 'VCC', 'SCK', 'MOSI', 'RESET', 'GND']); h('H1x4', 64, 8, 'I/O', ['D8', 'D9', 'D10', 'GND']);
+  const l = A('LED', -30, 24, { val: 'Green', fp: 'LED-0603' }), rl = A('R', -36, 24, { val: '1k' }); S(rl, 1, 'SCK'); S(l, 1, 'GND'); void W; void N; void X;
+  P.renumber(d); d.elec = { v: { VIN: 5 }, i: {} }; const B = d.pcb; B.outline = { x: 0, y: 0, w: 60, h: 46, r: 2 }; P.syncBoard(d);
+  for (const [x, yy] of [[3, 3], [57, 3], [3, 43], [57, 43]]) B.holes.push({ id: P.id(d, 'h'), x, y: yy, d: 3.2 });
+  d.rules.netW = { VCC: .4, VIN: .6, GND: .4 }; for (const ly of ['F', 'B']) B.zones.push({ id: P.id(d, 'z'), layer: ly, net: 'GND', pts: [[0, 0], [60, 0], [60, 46], [0, 46]] });
+  return d;
+};
+})(typeof globalThis !== 'undefined' ? globalThis : window);

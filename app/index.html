@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Viaduct PCB designer</title>
+<meta name="claude:search" content="A circuit board design app: draw a schematic, lay out and route the board, check it, view it in 3D, and export Gerber, drill, BOM and placement files for a board factory. It has a library of about 290 parts and 24 ready-made templates, and checks for burn-out and wrong polarity. For beginners it has cheat sheets, calculators, a guided first lesson, and a soldering and power-up guide for each board. Also known as a PCB editor, EDA or ECAD tool, similar in purpose to KiCad, EasyEDA or Altium.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
+<header>
+  <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5M17 12h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>
+  <input id="name" aria-label="Project name" maxlength="60" spellcheck="false">
+  <nav id="tabs" role="tablist" aria-label="Views"><button data-v="sch" role="tab">Schematic</button><button data-v="pcb" role="tab">Board</button><button data-v="3d" role="tab">3D</button><button data-v="fab" role="tab">Order</button></nav>
+  <div class="menus"><button id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"></button><button id="redo" aria-label="Redo" title="Redo (Ctrl+Y)"></button><button id="m-file" aria-haspopup="menu">File</button><button id="m-tools" aria-haspopup="menu">Tools</button><button id="m-help" aria-haspopup="menu">Help</button><claude-share></claude-share></div>
+</header>
+<main>
+  <div id="rail" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical"></div>
+  <aside id="left" aria-label="Library and layers"></aside>
+  <section id="stage"><canvas id="cv" tabindex="0" aria-label="Drawing area"></canvas><div id="three" hidden></div><div id="fab" hidden></div>
+    <div id="hint" role="status"></div><div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" title="Fit to screen (F)">Fit</button></div></section>
+  <aside id="right" aria-label="Properties and checks"></aside>
+</main>
+<footer><button id="b-left">Parts</button><span id="stat"></span><button id="b-check"></button><button id="b-right">Details</button></footer>
+<div id="menu" role="menu" hidden></div><div id="toast" role="alert"></div>
+<dialog id="dlg"></dialog><input id="file" type="file" hidden>
+<script src="vendor/clipper.js"></script>
+<script src="js/lib.js"></script><script src="js/parts-kicad.js"></script><script src="js/engine.js"></script><script src="js/elec.js"></script><script src="js/limits-src.js"></script><script src="js/fab.js"></script><script src="js/samples.js"></script><script src="js/templates.js"></script><script src="js/templates-data.js"></script><script src="js/draw.js"></script><script src="js/learn.js"></script><script src="js/view3d.js"></script><script src="js/app.js"></script>
+</body></html>
