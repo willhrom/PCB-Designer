@@ -213,29 +213,12 @@ const flow = s => { let ok = true; for (const x of s) { x.done = !!x.done && ok;
 P.guide = function (d, c) {
   const S = d.sch, has = S.parts.length > 0, sup = (c.el?.supplies || []).filter(s => !P.isGnd(s.net)), e = c.erc || [], bad = c.el?.issues || [];
   const a = [
-    { id: 'parts', t: 'Start with some parts', why: 'The fastest way to learn is to open a finished design and change it.', act: ['Pick a template', 'tpl'], act2: ['Try the first lesson', 'lesson'], card: 'path', done: has },
+    { id: 'parts', t: 'Start with some parts', why: 'The fastest way to learn is to open a finished design and change it.', act: ['Pick a template', 'tpl'], act2: ['Learn by building', 'course'], card: 'path', done: has },
     { id: 'power', t: 'Give it power and ground', why: 'Use the Power tool (P) for a supply such as +5V, and the Ground tool (G). The name tells the app the voltage.', act: ['Power tool', 'pwr'], act2: ['Ground tool', 'gnd'], card: 'ground', done: has && [...c.nl.nets.keys()].some(P.isGnd) && (sup.length > 0 || (c.el?.unknown || []).length > 0) },
     { id: 'wire', t: 'Wire every pin', why: e.length ? e[0].msg + '. ' + (e[0].fix || '') : 'Drag from one pin to another.', act: ['Show the checks', 'checks'], card: 'schematic', done: has && !e.length },
     { id: 'safe', t: 'Make sure nothing burns out', why: bad.length ? bad[0].msg + '. ' + (bad[0].fix || '') : (c.el?.unknown || []).length ? `Type the voltage of ${c.el.unknown.slice(0, 3).join(', ')} so the check can work.` : 'Checks voltages, currents and which way round parts go.', act: ['Open the power check', 'elec'], card: bad.length ? P.whyCard(bad[0].msg) : 'ground', done: has && !bad.length && !(c.el?.unknown || []).length },
     ...boardSteps(d, c)]; if (!has) a.slice(4).forEach(s => s.done = false); return flow([...a, ...fin(d, c, a.every(s => s.done))]);
 };
-/* first lesson: a 5 V LED light, checked as you build it */
-P.lesson = function (d, c) {
-  const S = d.sch, by = k => S.parts.filter(p => p.k === k), J = by('H1x2')[0], R = by('R')[0], L = by('LED')[0], N = (p, n) => p && c.nl.pinNet[p.id + '.' + n], v5 = n => n && P.netVolts(n) === 5, g = n => n && P.isGnd(n), r = R && P.parseVal(R.val), re = R && [N(R, 1), N(R, 2)], mid = re && (v5(re[0]) ? re[1] : v5(re[1]) ? re[0] : null), lit = (c.el?.supplies || []).find(s => v5(s.net))?.i;
-  const back = L && (mid && N(L, 1) === mid || g(N(L, 2)));
-  const a = [
-    { id: 'j', t: 'Place a 2-pin header', why: 'This is where power comes in. Click the button, then click on the sheet. Press Esc to stop placing.', act: ['Get the header', 'place:H1x2'], card: 'schematic', done: J },
-    { id: 'r', t: 'Place a resistor', why: 'It limits the current so the LED survives. Put it to the right of the header.', act: ['Get the resistor', 'place:R'], card: 'ohms', done: R },
-    { id: 'l', t: 'Place an LED', why: 'Put it to the right of the resistor.', act: ['Get the LED', 'place:LED'], card: 'way', done: L },
-    { id: 'val', t: 'Set the resistor to 330', why: `Click ${R ? R.ref : 'the resistor'} and type 330 in the Value box on the right.`, act: ['Work it out myself', 'calc:led'], card: 'r-led', done: r >= 180 && r <= 1000 },
-    { id: 'pwr', t: 'Label the header: +5V and GND', why: 'Choose the Power tool, type +5V and click header pin 1. Then use the Ground tool on pin 2.', act: ['Power tool', 'pwr'], act2: ['Ground tool', 'gnd'], card: 'ground', done: v5(N(J, 1)) && g(N(J, 2)) },
-    { id: 'w1', t: 'Wire power to the resistor, then to the LED', why: back ? 'Your LED is backwards. Select it and press M to mirror it, so its flat arrow side faces the resistor.' : mid ? 'Good. Now drag from the free end of the resistor to the LED’s left pin.' : 'Drag from header pin 1 to one end of the resistor. Then drag from its other end to the LED’s left pin.', act: ['Wire tool', 'wire'], card: 'schematic', done: mid && N(L, 2) === mid },
-    { id: 'w2', t: 'Ground the LED’s other side', why: 'Choose the Ground tool and click the LED’s right pin. That completes the loop.', act: ['Ground tool', 'gnd'], card: 'ground', done: g(N(L, 1)) },
-    { id: 'chk', t: 'Check that it is safe', why: (c.erc || [])[0]?.msg || (c.el?.issues || [])[0]?.msg || 'The app solves the circuit for you.', act: ['Open the power check', 'elec'], card: 'errors', done: !(c.erc || []).length && !(c.el?.issues || []).length, ok: lit ? `Your LED will get about ${sig(lit * 1000, 2)} mA. Up to 20 mA is safe.` : '' },
-    ...boardSteps(d, c)]; return flow([...a, ...fin(d, c, a.every(s => s.done))]);
-};
-P.lessonDoc = () => { const d = P.newDoc('My first board'); d.lesson = 1; Object.assign(d.pcb.outline, { w: 30, h: 20 }); return d; };
-
 /* ================= build guide for the open board ================= */
 P.buildGuide = function (d, nl, E) {
   const parts = d.sch.parts.filter(p => !p.dnp && !/^TP-/.test(p.fp)), pol = new Map((E?.polar || []).map(q => [q.p.id, q])), G5 = [

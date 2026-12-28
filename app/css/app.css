@@ -151,7 +151,7 @@ a{color:var(--acc)}
 .lnk{color:var(--acc);padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px;min-height:32px}
 .guide progress{margin:8px 0 4px;height:8px}
 .guide .now h3{font-size:15px;color:var(--ink);margin:8px 0 4px}
-.guide .row{gap:6px 14px}
+.guide .row{gap:0 14px}.guide .now>.row:not(:last-child){gap:6px 8px}.guide .lnk{min-height:28px}
 .guide summary{cursor:pointer;line-height:32px;color:var(--mut)}
 .guide ol{padding-left:24px;margin:0 0 6px}
 .guide li{margin:3px 0;color:var(--mut)}
@@ -195,6 +195,30 @@ dialog .lh input:not([type=checkbox]){width:300px}
 .bl input{flex:none;margin-top:3px}
 .bl small{display:block;font-size:13px;color:var(--mut)}
 .bl :checked+span{color:var(--mut);text-decoration:line-through}
+/* projects */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tk{list-style:none;margin:8px 0 10px;padding:0}
+.guide .tk li{position:relative;padding-left:24px;margin:5px 0;color:var(--ink)}
+.tk li::before{content:"";position:absolute;left:1px;top:3px;width:13px;height:13px;border:1.5px solid var(--mut);border-radius:4px}
+.guide .tk .ok{color:var(--mut)}
+.tk .ok::before{background:var(--ok);border-color:var(--ok)}
+.tk .ok::after{content:"";position:absolute;left:6px;top:5px;width:4px;height:7px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.deep p{margin:0 0 6px}
+.sbar{padding:10px 12px 4px;background:var(--soft);border-bottom:1px solid var(--line)}
+.sbar p{margin:0 0 2px}
+.cr{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;padding:18px 0;border-bottom:1px solid var(--line)}
+.cr h3{font-size:16px;color:var(--ink);margin:0 0 4px}
+.cr ul{margin:0 0 12px;padding-left:20px}
+.cr .mut{margin:0}
+.cr .pic{background:light-dark(#e7e9ee,#26282e);border-radius:9px;display:grid;place-items:center;padding:14px;min-height:150px}
+.cr canvas{max-width:100%;max-height:150px;display:block}
+.lv{font-size:14px;margin:22px 0 0}
+.qz{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 8px}
+.qz legend{font-weight:600;float:left;width:100%;margin-bottom:6px}
+.qz label{display:flex;gap:8px;clear:both;padding:5px 0;cursor:pointer}
+.qz input[type=radio]{width:16px;height:16px;flex:none;margin:2px 0 0;accent-color:var(--acc)}
+.bad{color:var(--err);font-weight:500}
+.qz p{margin:6px 0 0}
 dialog.big>h3{font-size:16px;color:var(--ink);margin-top:22px}
 .cau{border:1px solid var(--warn);border-radius:8px;padding:8px 12px;margin-top:10px}
 
@@ -209,7 +233,7 @@ main.full~footer #b-left,main.full~footer #b-right{display:none}
 }
 @media(max-width:760px){
 .lh h2{flex:1 0 auto}dialog .lh input:not([type=checkbox]){order:3;width:100%}.lrn{display:block;height:auto}.lrn.one nav{display:none}.lrn:not(.one) article{display:none}.lrn .back{display:inline-block;margin-bottom:10px}
-.calc dt{flex-basis:44%}.lrn article{overflow-x:auto}.lp{min-width:560px}
+.calc dt{flex-basis:44%}.cr{grid-template-columns:minmax(0,1fr);gap:12px}.lrn article{overflow-x:auto}.lp{min-width:560px}
 .bl li{flex-wrap:wrap}.bl .btn{margin:0 0 8px 26px}
 header{flex-wrap:wrap;gap:4px 8px}
 #tabs{order:3;width:100%}

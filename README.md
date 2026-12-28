@@ -66,7 +66,7 @@ Interface test: serve `app/` on port 8123, then run `python test/ui_test.py out`
 ## Learning help
 
 - **Side panel:** says what to do next on the open project, and explains the selected part. Turn it off under Help.
-- **Help › First lesson:** builds a small LED board step by step and checks each step.
+- **Help › Learn by building:** seven projects, from an LED to a Raspberry Pi Pico board. Each step is checked against the open design. Projects are in `app/js/course.js`. After changing one, run `node test/make-course.js <id>` to rebuild and check its finished example.
 - **Help › Cheat sheets and Calculators:** wiring, part sizes, polarity, layout, ordering, soldering and fault finding. The ready circuits can be added to a schematic, and `npm test` runs the electrical check on each one.
 - **Help › Build guide:** soldering order, polarity, short tests and expected voltages for the open board. It is also in the "Download everything" ZIP.
 
